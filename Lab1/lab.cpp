@@ -26,26 +26,24 @@
 
 // ============ Задание 1: система классов ============
 
-// Абстрактная база иерархии: случайная величина с дискретным набором состояний.
-// Имя начинается с "I" по конвенции репозитория для абстрактных классов.
-class IRandomVariable {
- public:
-  IRandomVariable() = default;
-  virtual ~IRandomVariable() = default;
-
-  // Очередной бросок. Имя метода задано условием лабораторной работы.
-  virtual unsigned roll() = 0;  // NOLINT(readability-identifier-naming)
-};
-
-// Кубик: равновероятные исходы 1..max. Владеет RNG-кодом, который
-// переиспользуется всей иерархии через ссылку на базовый класс.
-class Dice : public IRandomVariable {
+// Базовый класс иерархии: кубик с равновероятными исходами 1..max.
+// Все остальные случайные величины - производные классы, поэтому
+// expected_value и value_probability работают с любым из них.
+class Dice {
  public:
   Dice(unsigned max, unsigned seed) : dstr_(1, max), reng_(seed) {
   }
+  virtual ~Dice() = default;
 
-  unsigned roll() override {  // NOLINT(readability-identifier-naming)
+  // Очередной бросок. Имя метода задано условием лабораторной работы.
+  virtual unsigned roll() {  // NOLINT(readability-identifier-naming)
     return dstr_(reng_);
+  }
+
+ protected:
+  // Для производных классов-обёрток (PenaltyDice, ThreeDicePool и т.д.),
+  // которые сами не бросают свой RNG, а используют чужие броски.
+  Dice() : dstr_(1, 1), reng_(0) {
   }
 
  private:
@@ -53,13 +51,12 @@ class Dice : public IRandomVariable {
   std::default_random_engine reng_;
 };
 
-// Пул из трёх случайных величин: исход - сумма исходов компонент.
-// Компоненты задаются через базу иерархии, поэтому пул работает с любым
-// классом, реализующим roll(), а не только с Dice.
-class ThreeDicePool : public IRandomVariable {
+// Пул из трёх кубиков: исход - сумма исходов компонент.
+// Компоненты задаются ссылками на базовый класс Dice, поэтому пул
+// работает с любым производным классом, а не только с Dice напрямую.
+class ThreeDicePool : public Dice {
  public:
-  ThreeDicePool(IRandomVariable& first, IRandomVariable& second, IRandomVariable& third)
-      : sources_{first, second, third} {
+  ThreeDicePool(Dice& first, Dice& second, Dice& third) : sources_{first, second, third} {
   }
 
   unsigned roll() override {  // NOLINT(readability-identifier-naming)
@@ -67,15 +64,15 @@ class ThreeDicePool : public IRandomVariable {
   }
 
  private:
-  std::array<std::reference_wrapper<IRandomVariable>, 3> sources_;
+  std::array<std::reference_wrapper<Dice>, 3> sources_;
 };
 
 // Штраф: два броска источника, возвращается наименьший результат.
 // Наследование виртуальное, чтобы DoubleDice мог наследовать обе роли
-// с одной общей базой (проблема ромба).
-class PenaltyDice : public virtual IRandomVariable {
+// с одной общей базой Dice (проблема ромба).
+class PenaltyDice : public virtual Dice {
  public:
-  explicit PenaltyDice(IRandomVariable& source) : source_(source) {
+  explicit PenaltyDice(Dice& source) : source_(source) {
   }
 
   unsigned roll() override {  // NOLINT(readability-identifier-naming)
@@ -85,13 +82,13 @@ class PenaltyDice : public virtual IRandomVariable {
   }
 
  private:
-  IRandomVariable& source_;
+  Dice& source_;
 };
 
 // Преимущество: два броска источника, возвращается наибольший результат.
-class BonusDice : public virtual IRandomVariable {
+class BonusDice : public virtual Dice {
  public:
-  explicit BonusDice(IRandomVariable& source) : source_(source) {
+  explicit BonusDice(Dice& source) : source_(source) {
   }
 
   unsigned roll() override {  // NOLINT(readability-identifier-naming)
@@ -101,7 +98,7 @@ class BonusDice : public virtual IRandomVariable {
   }
 
  private:
-  IRandomVariable& source_;
+  Dice& source_;
 };
 
 // Задание 3: множественное наследование PenaltyDice и BonusDice от одного
@@ -109,7 +106,7 @@ class BonusDice : public virtual IRandomVariable {
 // E[DoubleDice] = E[PenaltyDice] + E[BonusDice].
 class DoubleDice : public PenaltyDice, public BonusDice {
  public:
-  explicit DoubleDice(Dice& source) : IRandomVariable(), PenaltyDice(source), BonusDice(source) {
+  explicit DoubleDice(Dice& source) : PenaltyDice(source), BonusDice(source) {
   }
 
   unsigned roll() override {  // NOLINT(readability-identifier-naming)
@@ -118,9 +115,9 @@ class DoubleDice : public PenaltyDice, public BonusDice {
 };
 
 // Вариант DoubleDice без множественного наследования: композиция.
-class DoubleDiceByComposition : public IRandomVariable {
+class DoubleDiceByComposition : public Dice {
  public:
-  explicit DoubleDiceByComposition(IRandomVariable& source) : penalty_(source), bonus_(source) {
+  explicit DoubleDiceByComposition(Dice& source) : penalty_(source), bonus_(source) {
   }
 
   unsigned roll() override {  // NOLINT(readability-identifier-naming)
@@ -133,7 +130,7 @@ class DoubleDiceByComposition : public IRandomVariable {
 };
 
 // Единственная реализация математического ожидания для всей иерархии.
-double expected_value(IRandomVariable& d, unsigned number_of_rolls) {  // NOLINT(readability-identifier-naming)
+double expected_value(Dice& d, unsigned number_of_rolls) {  // NOLINT(readability-identifier-naming)
   if (number_of_rolls == 0) {
     return 0.0;
   }
@@ -145,8 +142,8 @@ double expected_value(IRandomVariable& d, unsigned number_of_rolls) {  // NOLINT
 }
 
 // Приближённая вероятность попадания в значение value.
-double value_probability(unsigned value, IRandomVariable& d,  // NOLINT(readability-identifier-naming)
-                         unsigned number_of_rolls) {
+// NOLINTNEXTLINE(readability-identifier-naming)
+double value_probability(unsigned value, Dice& d, unsigned number_of_rolls = 1) {
   if (number_of_rolls == 0) {
     return 0.0;
   }
@@ -174,7 +171,7 @@ struct ExpectationRow {
 };
 
 // Распределение вероятностей значений [lo; hi] функцией value_probability.
-std::vector<double> BuildDistribution(IRandomVariable& d, unsigned lo, unsigned hi, unsigned rolls) {
+std::vector<double> BuildDistribution(Dice& d, unsigned lo, unsigned hi, unsigned rolls) {
   std::vector<double> probabilities;
   probabilities.reserve(hi - lo + 1);
   for (unsigned value = lo; value <= hi; ++value) {
