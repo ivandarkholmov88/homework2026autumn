@@ -16,9 +16,14 @@ matplotlib.use("Agg")  # безэкранный бэкенд - работает 
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCRIPT_DIR, "data")
-OUT_DIR = sys.argv[2] if len(sys.argv) > 2 else os.path.join(SCRIPT_DIR, "plots")
+try:
+    SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+    _ARGS = sys.argv[1:]
+except NameError:  # Jupyter Notebook: нет __file__, а sys.argv принадлежит ядру
+    SCRIPT_DIR = os.getcwd()
+    _ARGS = []
+DATA_DIR = _ARGS[0] if _ARGS else os.path.join(SCRIPT_DIR, "data")
+OUT_DIR = _ARGS[1] if len(_ARGS) > 1 else os.path.join(SCRIPT_DIR, "plots")
 
 # Подписи легенды для строк group=dice100/three6.
 SERIES_TITLES = {"plain": "обычный бросок", "penalty": "штраф (min двух)", "bonus": "бонус (max двух)"}
