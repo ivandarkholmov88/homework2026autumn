@@ -257,6 +257,37 @@ void WriteSingleDistribution(const std::string& path, unsigned lo, unsigned hi,
   }
 }
 
+// Вывод таблицы распределения на экран (те же данные, что и в файле).
+void PrintDistributionTable(const std::string& title, unsigned lo, unsigned hi, const std::vector<double>& plain,
+                            const std::vector<double>& penalty, const std::vector<double>& bonus) {
+  const auto old_precision = std::cout.precision();
+  std::cout << '\n' << title << '\n';
+  // Ширины колонок в байтах: кириллица занимает 2 байта на символ,
+  // поэтому "значение" (16) и "обычный" (14) ровно вписываются в колонки.
+  std::cout << std::right << std::setw(17) << "значение" << std::setw(15) << "обычный" << std::setw(15) << "штраф"
+            << std::setw(15) << "бонус" << '\n';
+  for (unsigned value = lo; value <= hi; ++value) {
+    const std::size_t index = value - lo;
+    std::cout << std::setw(17) << value << std::setw(15) << std::fixed << std::setprecision(6) << plain[index]
+              << std::setw(15) << penalty[index] << std::setw(15) << bonus[index] << '\n';
+  }
+  std::cout << std::setprecision(static_cast<int>(old_precision));
+}
+
+// Вывод одиночного распределения (DoubleDice) на экран.
+void PrintSingleDistributionTable(const std::string& title, unsigned lo, unsigned hi,
+                                  const std::vector<double>& probabilities) {
+  const auto old_precision = std::cout.precision();
+  std::cout << '\n' << title << '\n';
+  // "вероятность" - 22 байта, колонка вероятностей берётся такой же ширины.
+  std::cout << std::right << std::setw(17) << "значение" << std::setw(23) << "вероятность" << '\n';
+  for (unsigned value = lo; value <= hi; ++value) {
+    std::cout << std::setw(17) << value << std::setw(23) << std::fixed << std::setprecision(6)
+              << probabilities[value - lo] << '\n';
+  }
+  std::cout << std::setprecision(static_cast<int>(old_precision));
+}
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
@@ -270,6 +301,7 @@ int main(int argc, char* argv[]) {
 
   // ---------- Задача 1. Рефакторинг ----------
   std::cout << "--- Задача 1. Рефакторинг ---\n";
+  std::cout << "Вычисление математических ожиданий (10^6 бросков на величину)...\n";
   {
     Dice six_sided(6, 42);
     rows.push_back({"hierarchy", "Dice[1;6]", expected_value(six_sided, kExpectationRolls), TheoreticalPlain(6)});
@@ -310,6 +342,7 @@ int main(int argc, char* argv[]) {
 
   // ---------- Задача 2. Штрафы и преимущества ----------
   std::cout << "--- Задача 2. Штрафы и преимущества ---\n";
+  std::cout << "Вычисление ожиданий и распределений (10^6 и 10^5 бросков)...\n";
   {
     Dice source(100, 54321);
     PenaltyDice penalty(source);
@@ -321,6 +354,8 @@ int main(int argc, char* argv[]) {
     auto plain_dist = BuildDistribution(source, 1, 100, kRollsPerValue);
     auto penalty_dist = BuildDistribution(penalty, 1, 100, kRollsPerValue);
     auto bonus_dist = BuildDistribution(bonus, 1, 100, kRollsPerValue);
+    PrintDistributionTable("Вероятности значений Dice[1;100] (обычный / штраф / бонус):", 1, 100, plain_dist,
+                           penalty_dist, bonus_dist);
 
     Dice d1(6, 123457);
     Dice d2(6, 234569);
@@ -336,6 +371,8 @@ int main(int argc, char* argv[]) {
     auto plain_pool = BuildDistribution(pool, 3, 18, kRollsPerValue);
     auto penalty_pool_dist = BuildDistribution(penalty_pool, 3, 18, kRollsPerValue);
     auto bonus_pool_dist = BuildDistribution(bonus_pool, 3, 18, kRollsPerValue);
+    PrintDistributionTable("Вероятности сумм ThreeDicePool = 3 x Dice[1;6] (обычный / штраф / бонус):", 3, 18,
+                           plain_pool, penalty_pool_dist, bonus_pool_dist);
 
     WriteDistributions(data_dir + "/dice100.txt", 1, 100, plain_dist, penalty_dist, bonus_dist);
     WriteDistributions(data_dir + "/three_dice.txt", 3, 18, plain_pool, penalty_pool_dist, bonus_pool_dist);
@@ -343,6 +380,7 @@ int main(int argc, char* argv[]) {
 
   // ---------- Задача 3. Множественное наследование ----------
   std::cout << "--- Задача 3. Множественное наследование ---\n";
+  std::cout << "Вычисление ожидания и распределения DoubleDice...\n";
   {
     Dice source(100, 777);
     DoubleDice double_dice(source);
@@ -350,10 +388,10 @@ int main(int argc, char* argv[]) {
                     TheoreticalPenalty(100) + TheoreticalBonus(100)});
 
     auto double_dist = BuildDistribution(double_dice, 2, 200, kRollsPerValue);
+    PrintSingleDistributionTable("Вероятности значений DoubleDice [2;200]:", 2, 200, double_dist);
     WriteSingleDistribution(data_dir + "/double_dice.txt", 2, 200, double_dist);
   }
 
-  // Группы выводятся подряд: hierarchy, dice100, three6 (стабильная сортировка).
   // Группы выводим подряд: hierarchy, dice100, three6 (без сортировки,
   // чтобы порядок строк внутри группы сохранялся).
   std::vector<ExpectationRow> ordered;
