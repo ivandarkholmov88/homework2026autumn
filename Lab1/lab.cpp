@@ -7,6 +7,9 @@
 //   expectations.txt, dice100.txt, three_dice.txt, double_dice.txt
 // Графики строятся скриптом plots.py (matplotlib).
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>  // _mkdir в Windows
+#endif
 
 #include <array>
 #include <cerrno>
