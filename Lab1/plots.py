@@ -160,8 +160,8 @@ def main():
     missing = [name for name in ("expectations.txt", "dice100.txt", "three_dice.txt", "double_dice.txt")
                if not os.path.exists(os.path.join(DATA_DIR, name))]
     if missing:
-        sys.exit(f"Не найдены данные {missing} в {DATA_DIR}.\n"
-                 f"Сначала соберите и запустите probability_lab (см. README).")
+        sys.exit(f"Не найдены данные {missing} в каталоге {DATA_DIR}.\n"
+                 f"Сначала запустите программу из lab.cpp - она создаст эти файлы.")
     plot_expectations()
     plot_dice100()
     plot_three_dice()
