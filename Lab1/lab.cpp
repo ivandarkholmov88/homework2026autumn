@@ -423,6 +423,6 @@ int main(int argc, char* argv[]) {
             << "  dice100.txt       - вероятности значений [1;100]: обычный/штраф/бонус\n"
             << "  three_dice.txt    - вероятности сумм [3;18]: обычный/штраф/бонус\n"
             << "  double_dice.txt   - вероятности значений DoubleDice [2;200]\n"
-            << "Графики: python3 Lab1/plots.py\n";
+            << "Графики: python3 " << (data_dir == "Lab1/data" ? "Lab1/plots.py" : "plots.py") << '\n';
   return 0;
 }
