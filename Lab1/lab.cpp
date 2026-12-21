@@ -260,9 +260,9 @@ void WriteSingleDistribution(const std::string& path, unsigned lo, unsigned hi,
 }  // namespace
 
 int main(int argc, char* argv[]) {
-  // Каталог для данных: по умолчанию probability/data (запускать из корня
+  // Каталог для данных: по умолчанию Lab1/data (запускать из корня
   // репозитория), либо передать первый аргумент командной строки.
-  const std::string data_dir = argc > 1 ? argv[1] : "probability/data";
+  const std::string data_dir = argc > 1 ? argv[1] : "Lab1/data";
   std::filesystem::create_directories(data_dir);
 
   std::vector<ExpectationRow> rows;
@@ -385,6 +385,6 @@ int main(int argc, char* argv[]) {
             << "  dice100.txt       - вероятности значений [1;100]: обычный/штраф/бонус\n"
             << "  three_dice.txt    - вероятности сумм [3;18]: обычный/штраф/бонус\n"
             << "  double_dice.txt   - вероятности значений DoubleDice [2;200]\n"
-            << "Графики: python3 probability/plots.py\n";
+            << "Графики: python3 Lab1/plots.py\n";
   return 0;
 }

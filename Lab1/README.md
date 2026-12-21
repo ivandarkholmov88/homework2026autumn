@@ -23,21 +23,21 @@ cmake ..
 make probability_test probability_demo probability_lab
 ./probability_test        # автотесты
 ./probability_demo        # демонстрация с ASCII-гистограммами
-cd .. && ./build/probability_lab   # однофайловая версия: данные -> probability/data/*.txt
+cd .. && ./build/probability_lab   # однофайловая версия: данные -> Lab1/data/*.txt
 ```
 
 Проверка стиля кода (из корня репозитория):
 
 ```bash
-python3 ./run-clang-format.py -r probability   # без замечаний
-clang-tidy -extra-arg=-std=c++20 -p ./build probability/*.cpp  # 0 ошибок
+python3 ./run-clang-format.py -r Lab1   # без замечаний
+clang-tidy -extra-arg=-std=c++20 -p ./build Lab1/*.cpp  # 0 ошибок
 ```
 
 #### Однофайловая версия и графики Python
 
 Весь проект реализован также в одном файле `lab.cpp` (цель `probability_lab`):
 система классов, `expected_value` / `value_probability` и все эксперименты
-заданий 1–3. Программа сохраняет данные для графиков в `probability/data/`:
+заданий 1–3. Программа сохраняет данные для графиков в `Lab1/data/`:
 
 | Файл данных | Формат строк |
 | --- | --- |
@@ -49,9 +49,9 @@ clang-tidy -extra-arg=-std=c++20 -p ./build probability/*.cpp  # 0 ошибок
 Данные строятся и графики рисуются так:
 
 ```bash
-./build/probability_lab            # записывает probability/data/*.txt (каталог можно передать аргументом)
+./build/probability_lab            # записывает Lab1/data/*.txt (каталог можно передать аргументом)
 pip install matplotlib
-python3 probability/plots.py       # читает data/*.txt, пишет probability/plots/*.png
+python3 Lab1/plots.py       # читает data/*.txt, пишет Lab1/plots/*.png
 ```
 
 Графики (построены скриптом `plots.py` по данным `lab.cpp`):
