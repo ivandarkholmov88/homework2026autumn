@@ -6,10 +6,13 @@
 // и сохраняет данные для графиков в текстовые файлы каталога data/:
 //   expectations.txt, dice100.txt, three_dice.txt, double_dice.txt
 // Графики строятся скриптом plots.py (matplotlib).
+#include <sys/stat.h>
+
 #include <array>
+#include <cerrno>
 #include <cmath>
 #include <cstddef>
-#include <filesystem>
+#include <cstdlib>
 #include <fstream>
 #include <functional>
 #include <iomanip>
@@ -288,6 +291,40 @@ void PrintSingleDistributionTable(const std::string& title, unsigned lo, unsigne
   std::cout << std::setprecision(static_cast<int>(old_precision));
 }
 
+// --- Простые помощники вместо <filesystem>: файл должен компилироваться
+// и в старых проектах Visual Studio (стандарт C++14 по умолчанию). ---
+
+// Существует ли каталог с таким именем?
+bool DirectoryExists(const std::string& path) {
+  struct stat info{};
+  return ::stat(path.c_str(), &info) == 0 && (info.st_mode & S_IFDIR) != 0;
+}
+
+// Создаёт один каталог; если каталог уже есть, это не ошибка.
+void MakeDirectory(const std::string& path) {
+#ifdef _WIN32
+  _mkdir(path.c_str());
+#else
+  mkdir(path.c_str(), 0777);
+#endif
+}
+
+// Создаёт цепочку каталогов вида "Lab1/data" по частям.
+void CreateDirectories(const std::string& path) {
+  std::string current;
+  for (const char c : path) {
+    if (c == '/' || c == '\\') {
+      if (!current.empty()) {
+        MakeDirectory(current);
+      }
+    }
+    current += c;
+  }
+  if (!current.empty()) {
+    MakeDirectory(current);
+  }
+}
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
@@ -300,8 +337,8 @@ int main(int argc, char* argv[]) {
   // Каталог для данных: по умолчанию Lab1/data при запуске из корня
   // репозитория; если папки Lab1 рядом нет (программа запущена из своей
   // папки) - просто data/. Каталог можно передать первым аргументом.
-  const std::string data_dir = argc > 1 ? argv[1] : (std::filesystem::exists("Lab1") ? "Lab1/data" : "data");
-  std::filesystem::create_directories(data_dir);
+  const std::string data_dir = argc > 1 ? argv[1] : (DirectoryExists("Lab1") ? "Lab1/data" : "data");
+  CreateDirectories(data_dir);
 
   std::vector<ExpectationRow> rows;
   std::cout << std::fixed << std::setprecision(4);
@@ -431,5 +468,9 @@ int main(int argc, char* argv[]) {
             << "  three_dice.txt    - вероятности сумм [3;18]: обычный/штраф/бонус\n"
             << "  double_dice.txt   - вероятности значений DoubleDice [2;200]\n"
             << "Графики: python3 " << (data_dir == "Lab1/data" ? "Lab1/plots.py" : "plots.py") << '\n';
+#ifdef _WIN32
+  // При запуске двойным щелчком по .exe консоль иначе закроется сразу.
+  std::system("pause");
+#endif
   return 0;
 }
