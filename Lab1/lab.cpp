@@ -291,9 +291,10 @@ void PrintSingleDistributionTable(const std::string& title, unsigned lo, unsigne
 }  // namespace
 
 int main(int argc, char* argv[]) {
-  // Каталог для данных: по умолчанию Lab1/data (запускать из корня
-  // репозитория), либо передать первый аргумент командной строки.
-  const std::string data_dir = argc > 1 ? argv[1] : "Lab1/data";
+  // Каталог для данных: по умолчанию Lab1/data при запуске из корня
+  // репозитория; если папки Lab1 рядом нет (программа запущена из своей
+  // папки) - просто data/. Каталог можно передать первым аргументом.
+  const std::string data_dir = argc > 1 ? argv[1] : (std::filesystem::exists("Lab1") ? "Lab1/data" : "data");
   std::filesystem::create_directories(data_dir);
 
   std::vector<ExpectationRow> rows;
