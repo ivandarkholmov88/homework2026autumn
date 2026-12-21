@@ -296,8 +296,13 @@ void PrintSingleDistributionTable(const std::string& title, unsigned lo, unsigne
 
 // Существует ли каталог с таким именем?
 bool DirectoryExists(const std::string& path) {
+#ifdef _WIN32
+  struct _stat info{};
+  return ::_stat(path.c_str(), &info) == 0 && (info.st_mode & S_IFDIR) != 0;
+#else
   struct stat info{};
   return ::stat(path.c_str(), &info) == 0 && (info.st_mode & S_IFDIR) != 0;
+#endif
 }
 
 // Создаёт один каталог; если каталог уже есть, это не ошибка.
