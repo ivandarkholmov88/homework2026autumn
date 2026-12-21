@@ -1,0 +1,16 @@
+# group name empirical theory
+hierarchy Dice[1;6] 3.499124 3.500000
+hierarchy ThreeDicePool 10.503102 10.500000
+hierarchy ThreeDicePoolFromPenalty 7.582210 7.583333
+hierarchy Dice[1;100] 50.565675 50.500000
+hierarchy PenaltyDice(Dice[1;100]) 33.837587 33.835000
+hierarchy BonusDice(Dice[1;100]) 67.148632 67.165000
+hierarchy DoubleDice(Dice[1;100]) 100.921448 101.000000
+hierarchy DoubleDiceByComposition 101.029359 101.000000
+hierarchy DoubleDiceFromSecondSource 100.994162 101.000000
+dice100 plain 50.503491 50.500000
+dice100 penalty 33.813401 33.835000
+dice100 bonus 67.175360 67.165000
+three6 plain 10.504687 10.500000
+three6 penalty 8.822701 8.823688
+three6 bonus 12.173946 12.176312

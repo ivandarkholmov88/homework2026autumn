@@ -11,15 +11,19 @@
 | `demo.cpp` | демонстрация заданий 1–3, математические ожидания и гистограммы (цель `probability_demo`) |
 | `probability_test.cpp` | автотесты на Catch2 (цель `probability_test`) |
 | `demo_output.txt` | полный протокол работы `probability_demo` (приведён ниже) |
+| `lab.cpp` | **весь проект в одном файле**: классы + функции + эксперименты, запись данных для графиков в `data/*.txt` (цель `probability_lab`) |
+| `plots.py` | код на Python: читает `data/*.txt` и строит графики (matplotlib) → `plots/*.png` |
+| `data/`, `plots/` | текстовые данные измерений и построенные графики |
 
 #### Сборка и запуск
 
 ```bash
 mkdir -p build && cd build
 cmake ..
-make probability_test probability_demo
+make probability_test probability_demo probability_lab
 ./probability_test        # автотесты
-./probability_demo        # демонстрация с гистограммами
+./probability_demo        # демонстрация с ASCII-гистограммами
+cd .. && ./build/probability_lab   # однофайловая версия: данные -> probability/data/*.txt
 ```
 
 Проверка стиля кода (из корня репозитория):
@@ -28,6 +32,45 @@ make probability_test probability_demo
 python3 ./run-clang-format.py -r probability   # без замечаний
 clang-tidy -extra-arg=-std=c++20 -p ./build probability/*.cpp  # 0 ошибок
 ```
+
+#### Однофайловая версия и графики Python
+
+Весь проект реализован также в одном файле `lab.cpp` (цель `probability_lab`):
+система классов, `expected_value` / `value_probability` и все эксперименты
+заданий 1–3. Программа сохраняет данные для графиков в `probability/data/`:
+
+| Файл данных | Формат строк |
+| --- | --- |
+| `expectations.txt` | `group name empirical theory` — измеренные и теоретические E |
+| `dice100.txt` | `value plain penalty bonus` — вероятности значений [1;100] |
+| `three_dice.txt` | `value plain penalty bonus` — вероятности сумм [3;18] |
+| `double_dice.txt` | `value probability` — вероятности значений DoubleDice [2;200] |
+
+Данные строятся и графики рисуются так:
+
+```bash
+./build/probability_lab            # записывает probability/data/*.txt (каталог можно передать аргументом)
+pip install matplotlib
+python3 probability/plots.py       # читает data/*.txt, пишет probability/plots/*.png
+```
+
+Графики (построены скриптом `plots.py` по данным `lab.cpp`):
+
+**Математические ожидания: измерение и теория**
+
+![Математические ожидания](plots/expectations.png)
+
+**Гистограммы вероятностей Dice[1;100]: обычный бросок, штраф, бонус**
+
+![Dice[1;100]](plots/dice100_probabilities.png)
+
+**Гистограммы вероятностей ThreeDicePool = 3 × Dice[1;6]**
+
+![ThreeDicePool](plots/three_dice_probabilities.png)
+
+**Гистограмма вероятностей DoubleDice от Dice[1;100] (E = 101)**
+
+![DoubleDice](plots/double_dice_probabilities.png)
 
 #### Иерархия классов
 
